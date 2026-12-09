@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Hotel New Malabar</h1></header>
+<main>
+<div id="message" class="message" role="status"></div>
+<form id="login" class="card">
+  <strong>Kitchen Login</strong>
+  <label>Email<input id="email" type="email" autocomplete="username" required></label>
+  <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+  <button>Log In</button>
+</form>
+<div id="panel" hidden style="display:flex;flex-direction:column;gap:10px">
+  <div class="row" style="justify-content:space-between"><strong>Kitchen</strong><button id="logout" class="plain">Log Out</button></div>
+  <button id="sound">Turn On Sound</button>
+  <div class="small">Press Turn On Sound once after opening this page. Keep the page open and the screen on, with the phone charging. The bell rings until the order is accepted.</div>
+  <div id="views" class="tabs" style="grid-template-columns:repeat(2,1fr)"></div>
+  <div id="orders" style="display:flex;flex-direction:column;gap:10px"></div>
+  <section id="food" hidden style="display:flex;flex-direction:column;gap:10px">
+    <div id="tabs" class="tabs"></div>
+    <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="kitchen.js"></script>
+</body>
+</html>
