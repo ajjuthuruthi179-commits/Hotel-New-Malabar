@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Check</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Website Check</h1></header>
+<main>
+<div class="card"><strong>Files on the website</strong><div id="files">Checking.</div></div>
+<div class="card"><strong>Connection to database</strong><div id="conn">Checking.</div></div>
+<form id="t" class="card">
+  <strong>Login Test</strong>
+  <label>Email<input id="e" type="email" autocomplete="username"></label>
+  <label>Password<input id="p" type="password" autocomplete="current-password"></label>
+  <button>Test Login</button>
+  <div id="out"></div>
+</form>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" onerror="window.libFail=true"></script>
+<script src="config.js" onerror="window.cfgFail=true"></script>
+<script>
+const show = (id, lines) => {
+  document.getElementById(id).replaceChildren(...lines.map((t) => {
+    const d = document.createElement("div");
+    d.textContent = t;
+    d.style.margin = "6px 0";
+    return d;
+  }));
+};
+const checks = [
+  ["index.html", "tell our waiter"], ["menu.js", "loadMenu"], ["style.css", "[hidden]"], ["config.js", "supabase.co"],
+  ["common.js", "function startPage"], ["staff.html", "id=\"tabs\""], ["staff.js", "Waiters use"],
+  ["waiter.html", "waiter.js"], ["waiter.js", "startPage"], ["kitchen.html", "kitchen.js"], ["kitchen.js", "startPage"],
+  ["accounts.html", "tableList"], ["accounts.js", "loadTables"]
+];
+async function files() {
+  const lines = [];
+  for (const [name, marker] of checks) {
+    try {
+      const r = await fetch(name + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) { lines.push(name + ": FAIL, file is missing"); continue; }
+      const text = await r.text();
+      if (!text.includes(marker)) { lines.push(name + ": FAIL, this is an old or wrong copy. Upload it again."); continue; }
+      if (name.endsWith(".js")) {
+        try { new Function(text); } catch (e) { lines.push(name + ": FAIL, code error: " + e.message); continue; }
+      }
+      lines.push(name + ": OK");
+    } catch (e) { lines.push(name + ": FAIL, could not read it"); }
+  }
+  show("files", lines);
+}
+let db = null;
+async function connection() {
+  if (window.libFail || !window.supabase) return show("conn", ["FAIL: the Supabase library did not load. Check the internet, then reload."]);
+  if (window.cfgFail || typeof SUPABASE_URL === "undefined") return show("conn", ["FAIL: config.js did not load."]);
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const lines = [];
+  const m = await db.from("menu_items").select("id", { count: "exact", head: true });
+  lines.push(m.error ? "Menu: FAIL, " + m.error.message : "Menu: OK, " + m.count + " items");
+  const o = await db.from("orders").select("id", { count: "exact", head: true });
+  const msg = o.error ? o.error.message : "";
+  lines.push(!o.error ? "Orders table: OK" : /permission denied/i.test(msg) ? "Orders table: OK, it exists" : "Orders table: FAIL, " + msg + ". Run the Orders code in Supabase.");
+  const b = await db.from("shop").select("id", { count: "exact", head: true });
+  lines.push(!b.error || /permission denied/i.test(b.error.message) ? "Accounts tables: OK" : "Accounts tables: FAIL, " + b.error.message);
+  show("conn", lines);
+}
+document.getElementById("t").onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (!db) return show("out", ["Connection is not ready."]);
+  const lines = [];
+  const s = await db.auth.signInWithPassword({ email: document.getElementById("e").value, password: document.getElementById("p").value });
+  if (s.error) return show("out", ["FAIL, login: " + s.error.message]);
+  lines.push("Login: OK");
+  const r = await db.from("staff").select("role").maybeSingle();
+  if (r.error) lines.push("Job: FAIL, " + r.error.message);
+  else if (!r.data) lines.push("Job: FAIL, this login has no job. Run the job code in Supabase.");
+  else lines.push("Job: " + r.data.role);
+  const o = await db.from("orders").select("id", { count: "exact", head: true });
+  lines.push(o.error ? "Reading orders: FAIL, " + o.error.message : "Reading orders: OK");
+  show("out", lines);
+};
+files();
+connection();
+</script>
+</body>
+</html>
