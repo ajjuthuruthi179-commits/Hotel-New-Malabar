@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Hotel New Malabar</h1></header>
+<main>
+<div id="message" class="message" role="status"></div>
+<form id="login" class="card">
+  <strong>Staff Login</strong>
+  <div class="small">Owner, waiter and kitchen all log in here.</div>
+  <label>Email<input id="email" type="email" autocomplete="username" required></label>
+  <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+  <button id="go">Log In</button>
+</form>
+<a href="index.html" class="small">See the customer menu</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+const db = connect();
+const HOME = { owner: "accounts.html", waiter: "waiter.html", kitchen: "kitchen.html" };
+async function go() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return;
+  const { data, error } = await db.from("staff").select("role").maybeSingle();
+  if (error) return say("Could not check your access. " + error.message);
+  if (!data || !HOME[data.role]) { await db.auth.signOut(); return say("This login has no staff access."); }
+  location.replace(HOME[data.role]);
+}
+if (db) {
+  $("login").onsubmit = async (e) => {
+    e.preventDefault();
+    say("");
+    $("go").disabled = true;
+    const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
+    $("go").disabled = false;
+    if (error) return say("Login failed. " + error.message);
+    $("password").value = "";
+    say("Opening your page.");
+    go();
+  };
+  go();
+}
+</script>
+</body>
+</html>
