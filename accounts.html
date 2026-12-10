@@ -52,6 +52,15 @@
     <div id="billList" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
 
+  <section id="chart" hidden style="display:flex;flex-direction:column;gap:10px">
+    <div id="ranges" class="tabs"></div>
+    <label id="dayBox">Date<input id="chartDay" type="date"></label>
+    <div id="chartTiles" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
+    <div id="chartMain" class="card"></div>
+    <div id="chartPay" class="card"></div>
+    <div id="chartTop" class="card"></div>
+  </section>
+
   <section id="expense" hidden style="display:flex;flex-direction:column;gap:10px">
     <form id="spend" class="card">
       <strong>Add Today's Expense</strong>
