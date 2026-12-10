@@ -18,6 +18,40 @@ function drawTabs(current, pick) {
   $("tabs").replaceChildren(...CATEGORIES.map((c) =>
     el("button", { textContent: c, className: c === current ? "" : "plain", onclick: () => pick(c) })));
 }
+// Sections inside each category. "v" is the value saved in the database.
+const MENU_TREE = {
+  "Drinks": [{ n: "Hot", v: "Hot" }, { n: "Cold", v: "Cold" }],
+  "Curry and Fry": [{ n: "Veg", v: "Veg" }, { n: "Non Veg", kids: [{ n: "Chicken", v: "Non Veg Chicken" }, { n: "Beef", v: "Non Veg Beef" }] }],
+  "Foods": [{ n: "Rice", v: "Rice" }, { n: "Non Rice", v: "Non Rice" }]
+};
+const subSel = {};
+const leavesOf = (node) => (node.kids ? node.kids.map((k) => k.v) : [node.v]);
+const sectionValues = (cat) => (MENU_TREE[cat] || []).flatMap(leavesOf);
+const sectionText = (grp) => (Object.keys(MENU_TREE).some((c) => sectionValues(c).includes(grp)) ? grp : "");
+function visibleItems(items, cat) {
+  const mine = items.filter((i) => i.category === cat), s = subSel[cat] || { a: "All", b: "All" };
+  if (s.a === "All") return mine;
+  if (s.a === "Other") return mine.filter((i) => !sectionValues(cat).includes(i.grp));
+  const node = MENU_TREE[cat].find((n) => n.n === s.a);
+  if (!node) return mine;
+  const kid = node.kids && s.b !== "All" ? node.kids.find((k) => k.n === s.b) : null;
+  const values = kid ? [kid.v] : leavesOf(node);
+  return mine.filter((i) => values.includes(i.grp));
+}
+// Draws the Hot or Cold, Veg or Non Veg buttons under the three main tabs.
+function drawSubs(items, cat, redraw) {
+  let box = $("subtabs");
+  if (!box) { box = el("div", { id: "subtabs", style: "display:flex;flex-direction:column;gap:8px" }); $("tabs").after(box); }
+  const s = (subSel[cat] = subSel[cat] || { a: "All", b: "All" });
+  const names = ["All", ...MENU_TREE[cat].map((n) => n.n)];
+  if (items.some((i) => i.category === cat && !sectionValues(cat).includes(i.grp))) names.push("Other");
+  const row = (list, current, pick) => el("div", { style: "display:flex;flex-wrap:wrap;gap:8px" }, ...list.map((t) =>
+    el("button", { textContent: t, className: t === current ? "" : "plain", style: "min-height:40px", onclick: () => pick(t) })));
+  const rows = [row(names, s.a, (t) => { s.a = t; s.b = "All"; redraw(); })];
+  const node = MENU_TREE[cat].find((n) => n.n === s.a);
+  if (node && node.kids) rows.push(row(["All", ...node.kids.map((k) => k.n)], s.b, (t) => { s.b = t; redraw(); }));
+  box.replaceChildren(...rows);
+}
 function photo(item) {
   return item.photo_url
     ? el("img", { className: "photo", src: item.photo_url, alt: item.name })

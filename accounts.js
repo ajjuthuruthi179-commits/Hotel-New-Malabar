@@ -27,7 +27,8 @@ function printBill(b) {
 
 function drawBill() {
   drawTabs(tab, (c) => { tab = c; drawBill(); });
-  $("list").replaceChildren(...items.filter((i) => i.category === tab).map((item) =>
+  drawSubs(items, tab, drawBill);
+  $("list").replaceChildren(...visibleItems(items, tab).map((item) =>
     el("div", { className: "card" }, el("strong", { textContent: item.name }),
       item.sold_out
         ? el("div", { className: "sold", textContent: "Sold Out" })

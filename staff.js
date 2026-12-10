@@ -47,15 +47,22 @@ function card(item) {
     sold);
   if (role !== "owner") return box;
 
+  const nameBox = el("input", { value: item.name, maxLength: 60 });
+  const known = sectionValues(item.category).includes(item.grp);
+  const section = el("select", {}, ...(known ? [] : [el("option", { value: item.grp, textContent: "Other" })]),
+    ...sectionValues(item.category).map((v) => el("option", { value: v, textContent: v, selected: v === item.grp })));
   const inputs = item.rates.map(([size, price]) => el("input", { type: "number", min: 1, value: price }));
   let sure = false;
   box.append(
     el("label", { textContent: "Change Photo" },
       el("input", { type: "file", accept: "image/*", onchange: (e) => upload(item, e.target.files[0]) })),
+    el("label", { textContent: "Name" }, nameBox),
+    el("label", { textContent: "Section" }, section),
     el("div", { className: "tabs" }, ...item.rates.map(([size], k) => el("label", { textContent: size }, inputs[k]))),
-    el("button", { textContent: "Save Rate", onclick: () => {
+    el("button", { textContent: "Save Changes", onclick: () => {
+      if (!nameBox.value.trim()) return say("Enter a name.");
       if (inputs.some((i) => !(Number(i.value) > 0))) return say("Enter a rate above zero.");
-      change(item, { rates: item.rates.map(([size], k) => [size, Number(inputs[k].value)]), grp: item.grp === "Sample rate" ? "" : item.grp });
+      change(item, { name: nameBox.value.trim(), grp: section.value, rates: item.rates.map(([size], k) => [size, Number(inputs[k].value)]) });
     } }),
     el("button", { textContent: "Delete", className: "danger", onclick: (e) => {
       if (!sure) { sure = true; e.target.textContent = "Press Again to Delete"; return; }
@@ -65,7 +72,14 @@ function card(item) {
 }
 function draw() {
   drawTabs(tab, (c) => { tab = c; draw(); });
-  $("list").replaceChildren(...items.filter((i) => i.category === tab).map(card));
+  drawSubs(items, tab, draw);
+  const pick = $("newSection");
+  if (pick) {
+    const old = pick.value;
+    pick.replaceChildren(...sectionValues(tab).map((v) => el("option", { value: v, textContent: v })));
+    if (sectionValues(tab).includes(old)) pick.value = old;
+  }
+  $("list").replaceChildren(...visibleItems(items, tab).map(card));
 }
 async function show() {
   const { data: { session } } = await db.auth.getSession();
@@ -106,7 +120,7 @@ if (db) {
     e.preventDefault();
     const name = $("newName").value.trim();
     if (!name) return;
-    await done(db.from("menu_items").insert({ category: tab, name, rates: [["Rate", Number($("newRate").value)]] }).select(), name + " added.");
+    await done(db.from("menu_items").insert({ category: tab, grp: $("newSection") ? $("newSection").value : "", name, rates: [["Rate", Number($("newRate").value)]] }).select(), name + " added.");
     e.target.reset();
   };
   show();

@@ -4,7 +4,8 @@ let lastStatus = null;
 
 function drawMenu() {
   drawTabs(tab, (c) => { tab = c; drawMenu(); });
-  $("list").replaceChildren(...items.filter((i) => i.category === tab).map((item) =>
+  drawSubs(items, tab, drawMenu);
+  $("list").replaceChildren(...visibleItems(items, tab).map((item) =>
     el("div", { className: "card" },
       el("div", { className: "row" }, photo(item), el("strong", { textContent: item.name })),
       item.sold_out
