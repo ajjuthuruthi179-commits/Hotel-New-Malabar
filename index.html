@@ -9,6 +9,7 @@
 <body>
 <header><h1>Hotel New Malabar</h1></header>
 <main>
+<button id="back" class="plain" hidden>Back</button>
 <div id="message" class="message" role="status"></div>
 <div id="tabs" class="tabs"></div>
 <div class="small">Please tell our waiter what you would like.</div>
@@ -19,5 +20,14 @@
 <script src="config.js"></script>
 <script src="common.js"></script>
 <script src="menu.js"></script>
+<script>
+// Back button shows only when the person came from another page of this site.
+try {
+  if (document.referrer && new URL(document.referrer).host === location.host) {
+    $("back").hidden = false;
+    $("back").onclick = () => { if (history.length > 1) history.back(); else location.href = "login.html"; };
+  }
+} catch (e) {}
+</script>
 </body>
 </html>

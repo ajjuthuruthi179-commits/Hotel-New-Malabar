@@ -5,38 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staff Login</title>
 <link rel="stylesheet" href="style.css">
+<style>
+body.portal{font-family:Georgia,"Times New Roman",serif;min-height:100vh;color:#14321f;
+  background:linear-gradient(rgba(250,246,238,.55),rgba(240,228,205,.75)),url(background.jpg) center/cover no-repeat,#eadfca}
+.top{background:#faf6ef;border-bottom:3px solid #14532d;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img,.brand svg{height:52px;width:auto}
+.brand .bar{width:1px;height:46px;background:#14532d;opacity:.5}
+.brand b{font-size:24px;line-height:1.05;color:#14532d}
+.tag{font-style:italic;color:#4b5a52;font-size:15px}
+@media(max-width:700px){.tag{display:none}.brand b{font-size:20px}.brand img,.brand svg{height:44px}}
+.wrap{max-width:560px;margin:28px auto;padding:0 14px}
+.panel{background:rgba(250,248,243,.97);border-radius:18px;padding:22px 18px 24px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center}
+.panel h2{margin:6px 0 0;font-weight:400;font-size:24px}
+.panel h1{margin:0;font-size:32px;color:#14532d;font-weight:700}
+.panel .sub{font-style:italic;font-size:19px;margin:4px 0 12px}
+.rule{height:1px;background:#14532d;opacity:.3;margin:10px 0 14px}
+.pick{font-size:17px;margin:0 0 10px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.role{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;min-height:92px;border:2px solid #14532d;border-radius:14px;background:#fff;color:#14321f;font-family:inherit;font-size:16px;font-weight:700}
+.role svg{width:38px;height:38px;fill:#14532d}
+.role.on{background:#14532d;color:#fff}
+.role.on svg{fill:#fff}
+.fields{display:flex;flex-direction:column;gap:10px;text-align:left}
+.fields label{font-size:15px}
+.fields input{font-family:system-ui,sans-serif;margin-top:4px}
+#go{width:100%;margin-top:14px;min-height:52px;border-radius:30px;font-family:inherit;font-size:19px}
+.links{margin-top:14px;text-align:center;font-family:system-ui,sans-serif}
+.links a{color:#14532d}
+#message{text-align:center;font-family:system-ui,sans-serif;margin-bottom:8px}
+</style>
 </head>
-<body>
-<header><h1>Hotel New Malabar</h1></header>
-<main>
-<div id="message" class="message" role="status"></div>
-<form id="login" class="card">
-  <strong>Staff Login</strong>
-  <div class="small">Owner, waiter and kitchen all log in here.</div>
-  <label>Email<input id="email" type="email" autocomplete="username" required></label>
-  <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
-  <button id="go">Log In</button>
-</form>
-<a href="index.html" class="small">See the customer menu</a>
-</main>
+<body class="portal">
+<div class="top">
+  <div class="brand">
+    <img id="logo" src="logo.png" alt="Hotel New Malabar logo" onerror="this.style.display='none';document.getElementById('logo2').removeAttribute('hidden')">
+    <svg id="logo2" hidden viewBox="0 0 64 56" fill="#14532d"><path d="M32 4a3 3 0 1 1 0 .1zM6 38C6 22 18 12 32 12s26 10 26 26zM2 42h60v5H2z"/></svg>
+    <div class="bar"></div>
+    <b>Hotel<br>New Malabar</b>
+  </div>
+  <div class="tag">Good Food &nbsp;&middot;&nbsp; Great Service &nbsp;&middot;&nbsp; Happy Guests</div>
+</div>
+<div class="wrap">
+  <div id="message" class="message" role="status"></div>
+  <form id="login" class="panel">
+    <h2>Welcome to</h2>
+    <h1>Hotel New Malabar</h1>
+    <div class="sub">Staff Login Portal</div>
+    <div class="rule"></div>
+    <p class="pick">Select your role to continue</p>
+    <div class="roles" id="roles">
+      <button type="button" class="role" data-role="owner"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg>Owner</button>
+      <button type="button" class="role" data-role="waiter"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="4"/><path d="M1 22c0-5 3-8 8-8s7 3 7 8zM14 10h9v2h-9z"/></svg>Waiter</button>
+      <button type="button" class="role" data-role="kitchen"><svg viewBox="0 0 24 24"><path d="M6 3a4 4 0 0 0-1 7.9V17h14v-6.1A4 4 0 0 0 18 3a4 4 0 0 0-6-1 4 4 0 0 0-6 1zM5 19h14v3H5z"/></svg>Kitchen Staff</button>
+    </div>
+    <div class="fields">
+      <label>Email<input id="email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    </div>
+    <button id="go">Log In</button>
+    <div class="links"><a href="index.html">See the customer menu</a></div>
+  </form>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="common.js"></script>
 <script>
 const db = connect();
 const HOME = { owner: "accounts.html", waiter: "waiter.html", kitchen: "kitchen.html" };
+const NAME = { owner: "Owner", waiter: "Waiter", kitchen: "Kitchen Staff" };
+let chosen = null;
+try { chosen = localStorage.getItem("hnm-role"); } catch (e) {}
+function paint() { document.querySelectorAll(".role").forEach((b) => b.classList.toggle("on", b.dataset.role === chosen)); }
+document.querySelectorAll(".role").forEach((b) => b.onclick = () => {
+  chosen = b.dataset.role;
+  try { localStorage.setItem("hnm-role", chosen); } catch (e) {}
+  paint();
+});
+paint();
 async function go() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) return;
   const { data, error } = await db.from("staff").select("role").maybeSingle();
   if (error) return say("Could not check your access. " + error.message);
   if (!data || !HOME[data.role]) { await db.auth.signOut(); return say("This login has no staff access."); }
+  if (chosen && chosen !== data.role) { await db.auth.signOut(); return say("This is not a " + NAME[chosen] + " login. Choose your own role and try again."); }
   location.replace(HOME[data.role]);
 }
 if (db) {
   $("login").onsubmit = async (e) => {
     e.preventDefault();
     say("");
+    if (!chosen) return say("Please select your role first.");
     $("go").disabled = true;
     const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
     $("go").disabled = false;
