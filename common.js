@@ -25,11 +25,15 @@ const MENU_TREE = {
   "Foods": [{ n: "Rice", v: "Rice" }, { n: "Non Rice", v: "Non Rice" }]
 };
 const subSel = {};
+const NO_ALL = ["Curry and Fry"]; // these categories show only their own sections, no All button
+const getSel = (cat) => (subSel[cat] = subSel[cat] || (NO_ALL.includes(cat)
+  ? { a: MENU_TREE[cat][0].n, b: MENU_TREE[cat][0].kids ? MENU_TREE[cat][0].kids[0].n : "All" }
+  : { a: "All", b: "All" }));
 const leavesOf = (node) => (node.kids ? node.kids.map((k) => k.v) : [node.v]);
 const sectionValues = (cat) => (MENU_TREE[cat] || []).flatMap(leavesOf);
 const sectionText = (grp) => (Object.keys(MENU_TREE).some((c) => sectionValues(c).includes(grp)) ? grp : "");
 function visibleItems(items, cat) {
-  const mine = items.filter((i) => i.category === cat), s = subSel[cat] || { a: "All", b: "All" };
+  const mine = items.filter((i) => i.category === cat), s = getSel(cat);
   if (s.a === "All") return mine;
   if (s.a === "Other") return mine.filter((i) => !sectionValues(cat).includes(i.grp));
   const node = MENU_TREE[cat].find((n) => n.n === s.a);
@@ -42,14 +46,19 @@ function visibleItems(items, cat) {
 function drawSubs(items, cat, redraw) {
   let box = $("subtabs");
   if (!box) { box = el("div", { id: "subtabs", style: "display:flex;flex-direction:column;gap:8px" }); $("tabs").after(box); }
-  const s = (subSel[cat] = subSel[cat] || { a: "All", b: "All" });
-  const names = ["All", ...MENU_TREE[cat].map((n) => n.n)];
+  const s = getSel(cat), noAll = NO_ALL.includes(cat);
+  const names = [...(noAll ? [] : ["All"]), ...MENU_TREE[cat].map((n) => n.n)];
   if (items.some((i) => i.category === cat && !sectionValues(cat).includes(i.grp))) names.push("Other");
   const row = (list, current, pick) => el("div", { style: "display:flex;flex-wrap:wrap;gap:8px" }, ...list.map((t) =>
     el("button", { textContent: t, className: t === current ? "" : "plain", style: "min-height:40px", onclick: () => pick(t) })));
-  const rows = [row(names, s.a, (t) => { s.a = t; s.b = "All"; redraw(); })];
+  const rows = [row(names, s.a, (t) => {
+    s.a = t;
+    const n = MENU_TREE[cat].find((x) => x.n === t);
+    s.b = noAll && n && n.kids ? n.kids[0].n : "All";
+    redraw();
+  })];
   const node = MENU_TREE[cat].find((n) => n.n === s.a);
-  if (node && node.kids) rows.push(row(["All", ...node.kids.map((k) => k.n)], s.b, (t) => { s.b = t; redraw(); }));
+  if (node && node.kids) rows.push(row([...(noAll ? [] : ["All"]), ...node.kids.map((k) => k.n)], s.b, (t) => { s.b = t; redraw(); }));
   box.replaceChildren(...rows);
 }
 function photo(item) {
