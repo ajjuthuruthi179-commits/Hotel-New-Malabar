@@ -15,13 +15,27 @@ function printHead(title) {
       .filter(Boolean).map((t) => el("div", { className: "center", textContent: t })),
     el("hr")];
 }
+const cols = (no, a, b, c, d, bold) => el("div", { className: "cols" + (bold ? " bold" : "") },
+  el("span", { textContent: no }), el("span", { textContent: a }), el("span", { textContent: b }), el("span", { textContent: c }), el("span", { textContent: d }));
 function printBill(b) {
+  const when = new Date(b.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true });
+  const qty = b.items.reduce((t, x) => t + Number(x.qty), 0);
   printNow(...printHead(b.cancelled ? "CANCELLED BILL" : ""),
-    line("Bill number " + b.id, b.table_no ? "Table " + b.table_no : "Parcel"),
-    el("div", { textContent: new Date(b.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", hour12: true }) }),
+    el("div", { textContent: "Bill No: " + b.id }),
+    el("div", { textContent: "Created On: " + when }),
+    el("div", { textContent: "Bill To: " + (b.table_no ? "Table " + b.table_no : "Parcel") }),
     el("hr"),
-    ...b.items.flatMap((x) => [line(label(x), rs(x.amount)), el("div", { textContent: x.qty + " quantity, rate " + x.rate })]),
-    el("hr"), line("Total", rs(b.total)), line("Paid by", b.pay), el("hr"),
+    cols("Sl", "Item Name", "Qty", "Rate", "Total", true),
+    el("hr"),
+    ...b.items.map((x, i) => cols(i + 1, label(x), x.qty, x.rate, x.amount)),
+    el("hr"),
+    line("Total Items: " + b.items.length, ""),
+    line("Total Quantity: " + qty, ""),
+    line("Sub Total", rs(b.total)),
+    el("div", { className: "grand" }, line("Total", rs(b.total))),
+    el("hr"),
+    line("Mode of Payment", b.pay),
+    el("hr"),
     el("div", { className: "center", textContent: shop.footer }));
 }
 
